@@ -1,9 +1,14 @@
 name: Build MestriBook APK
 
 on:
+  workflow_dispatch: {}
   push:
-    branches: [ "main", "master" ]
-  workflow_dispatch:
+    paths:
+      - 'MestriBook-Android-GitHub-Actions.zip'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -13,37 +18,43 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip MestriBook project
-        run: |
-          ls -la MestriBook-Android-GitHub-Actions.zip
-          unzip -o MestriBook-Android-GitHub-Actions.zip -d .
-          ls -la
-
-      - name: Set up JDK 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+          accept-android-sdk-licenses: true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
+      - name: Extract Android project
+        run: |
+          if [ ! -f "MestriBook-Android-GitHub-Actions.zip" ]; then
+            echo "MestriBook-Android-GitHub-Actions.zip not found in repo root."
+            exit 1
+          fi
+          unzip -o MestriBook-Android-GitHub-Actions.zip -d .
+
       - name: Build Debug APK
         run: |
           if [ -x ./gradlew ]; then
-            ./gradlew assembleDebug --no-daemon
+            ./gradlew --no-daemon assembleDebug
           else
-            gradle assembleDebug --no-daemon
+            gradle --no-daemon assembleDebug
           fi
 
-      - name: Upload APK Artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MestriBook-APK
+          name: MestriBook-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-          
+          if-no-files-found: error
+          retention-days: 14
