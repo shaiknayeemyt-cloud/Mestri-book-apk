@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     paths:
-      - 'MestriBook-Android-GitHub-Actions.zip'
+      - 'MestriBook-Android-GitHub-Actions (1).zip'
       - '.github/workflows/build-apk.yml'
 
 permissions:
