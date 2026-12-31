@@ -19,9 +19,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Extract project ZIP if present
         run: |
           if [ -f "MestriBook-Android-GitHub-Actions-v6-green.zip" ]; then
